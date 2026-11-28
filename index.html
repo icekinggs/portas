@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PORTAS</title>
+<meta name="description" content="Um corredor. Algumas portas. Alguns segredos. Quanto tempo você aguenta sem abrir todas?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070a;--fg:#ecebe6;--dim:#8a8890;--acc:#ff4d2e;--acc2:#7cf7d4;--door:#121218;--line:#26262f}
+body.avesso{filter:invert(1) hue-rotate(180deg)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg);font-family:'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+body{min-height:100vh;cursor:none}
+@media (hover:none){body{cursor:auto}#cur{display:none}}
+#cur{position:fixed;width:18px;height:18px;border:1.5px solid var(--fg);border-radius:50%;pointer-events:none;z-index:999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:difference}
+#cur.big{width:54px;height:54px;background:#fff}
+#noise{position:fixed;inset:-50%;pointer-events:none;z-index:1;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1s steps(4) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}}
+header{position:relative;z-index:2;text-align:center;padding:6vh 16px 2vh}
+#eye{width:150px;height:80px;margin:0 auto 26px;position:relative;cursor:none}
+#eye svg{width:100%;height:100%;overflow:visible}
+h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(56px,13vw,170px);line-height:.85;letter-spacing:-.02em}
+h1 i{color:var(--acc)}
+.sub{color:var(--dim);max-width:520px;margin:18px auto 0;font-size:15px;line-height:1.6}
+#whisper{min-height:22px;margin-top:14px;font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:var(--acc2);transition:opacity .6s}
+#hud{position:fixed;top:14px;right:16px;z-index:50;display:flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#hud button{background:none;border:1px solid var(--line);color:var(--fg);padding:7px 11px;border-radius:99px;font:inherit;cursor:none}
+#hud button:hover{border-color:var(--fg)}
+#corredor{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px;max-width:1080px;margin:5vh auto 12vh;padding:0 16px;perspective:900px}
+.porta{position:relative;aspect-ratio:1/2;background:linear-gradient(#0d0d12,#050507);border:1px solid var(--line);border-radius:80px 80px 4px 4px;overflow:hidden}
+.porta .folha{position:absolute;inset:0;background:var(--door);border-radius:inherit;transform-origin:left center;transition:transform .7s cubic-bezier(.2,.8,.2,1),background .3s;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 10px 18px;box-shadow:inset 0 0 0 1px #ffffff08}
+.porta:hover .folha{transform:rotateY(-28deg);background:#16161e}
+.porta .luz{position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,var(--glow,#ff4d2e55),transparent 70%);border-radius:inherit}
+.porta .num{font-family:'Instrument Serif',serif;font-size:46px;line-height:1}
+.porta .nome{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-align:center}
+.porta .mac{position:absolute;right:16px;top:55%;width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.porta.aberta .num::after{content:'';display:block;width:6px;height:6px;border-radius:50%;background:var(--acc2);margin:8px auto 0}
+.porta.trancada{opacity:.25;pointer-events:none}
+.porta.trancada .nome{color:var(--acc)}
+.porta.surge{animation:surge 2s ease}
+@keyframes surge{0%{opacity:0;transform:scale(.6);filter:blur(10px)}100%{opacity:1}}
+#sala{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
+#sala.on{display:flex;animation:entra .6s ease}
+@keyframes entra{from{clip-path:circle(0 at var(--ox,50%) var(--oy,50%))}to{clip-path:circle(150% at var(--ox,50%) var(--oy,50%))}}
+#sala .topo{display:flex;justify-content:space-between;align-items:center;padding:16px;position:relative;z-index:5}
+#sala .topo h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:28px}
+#sala .topo button{background:none;border:1px solid var(--line);color:var(--fg);padding:9px 14px;border-radius:99px;font:inherit;font-size:13px;cursor:none}
+#palco{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px;text-align:center}
+#palco canvas{position:absolute;inset:0;width:100%;height:100%}
+.leg{color:var(--dim);font-size:14px;max-width:480px;line-height:1.6}
+.grande{font-family:'Instrument Serif',serif;font-size:clamp(34px,6vw,64px);line-height:1.05}
+.btn{background:var(--fg);color:var(--bg);border:none;padding:14px 22px;border-radius:99px;font:inherit;font-weight:700;cursor:none}
+input,textarea{background:transparent;border:1px solid var(--line);color:var(--fg);font:inherit;padding:12px 14px;border-radius:10px;width:min(420px,100%);outline:none}
+input:focus,textarea:focus{border-color:var(--acc2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:min(900px,100%);text-align:left}
+.stat{border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:40px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--dim);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(2,min(140px,36vw));gap:14px;margin:22px auto}
+.tile{aspect-ratio:1;border-radius:18px;opacity:.25;transition:opacity .12s,transform .12s;cursor:none}
+.tile.on{opacity:1;transform:scale(1.05)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:100;background:var(--fg);color:var(--bg);padding:14px 20px;border-radius:14px;font-size:14px;transition:transform .5s cubic-bezier(.2,.9,.3,1.3);max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#toast small{display:block;opacity:.6;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+#segredos{position:fixed;inset:0;z-index:80;background:#07070af2;display:none;align-items:center;justify-content:center;padding:16px}
+#segredos.on{display:flex}
+#segredos .box{width:min(560px,100%);max-height:85vh;overflow:auto}
+#segredos li{list-style:none;border-bottom:1px solid var(--line);padding:14px 0;display:flex;gap:14px;align-items:center}
+#segredos li .ic{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+#segredos li.ok .ic{background:var(--acc2);color:var(--bg);border:none}
+#segredos li:not(.ok) .t{filter:blur(4px)}
+footer{position:relative;z-index:2;text-align:center;color:var(--dim);font-size:12px;padding:0 16px 40px;letter-spacing:.05em}
+#fuja{position:absolute;transition:left .25s cubic-bezier(.2,.9,.3,1.2),top .25s cubic-bezier(.2,.9,.3,1.2)}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="noise"></div>
+<div id="hud"><button id="bSeg">◐ <span id="nSeg">0</span>/12</button><button id="bSom">som: off</button></div>
+
+<header>
+  <div id="eye" title="">
+    <svg viewBox="0 0 150 80"><defs><clipPath id="olho"><path id="pal" d="M5 40 Q75 -20 145 40 Q75 100 5 40Z"/></clipPath></defs>
+      <path d="M5 40 Q75 -20 145 40 Q75 100 5 40Z" fill="#ecebe6"/>
+      <g clip-path="url(#olho)"><g id="iris"><circle cx="75" cy="40" r="22" fill="#ff4d2e"/><circle cx="75" cy="40" r="10" fill="#07070a"/><circle cx="81" cy="34" r="4" fill="#fff"/></g>
+      <rect id="lid" x="0" y="-80" width="150" height="80" fill="#07070a"/></g>
+      <path d="M5 40 Q75 -20 145 40 Q75 100 5 40Z" fill="none" stroke="#ecebe6" stroke-width="2"/></svg>
+  </div>
+  <h1>Portas<i>.</i></h1>
+  <p class="sub">Um corredor. Dez portas. Doze segredos.<br>Ninguém nunca saiu daqui tendo aberto só uma.</p>
+  <p id="whisper"></p>
+</header>
+
+<main id="corredor"></main>
+<footer>o olho está sempre olhando · seu progresso fica salvo neste navegador</footer>
+
+<section id="sala"><div class="topo"><h2 id="tSala"></h2><button id="volta">← voltar ao corredor</button></div><div id="palco"></div></section>
+<div id="segredos"><div class="box"><p class="grande" style="margin-bottom:10px">Segredos</p><p class="leg" style="text-align:left;margin-bottom:10px">Alguns são óbvios. Outros, nem tanto.</p><ul id="lSeg"></ul><p style="margin-top:20px"><button class="btn" id="fSeg">fechar</button></p></div></div>
+<div id="toast"></div>
+
+<script>
+/* ---------- estado ---------- */
+const KEY='portas.v1';
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({abertas:[],seg:[],cliques:0,dist:0,inicio:Date.now(),visitas:0,fugas:0,carta:null,cartaEm:0,som:false,melhor:null,nivel:0},ls.get()||{});
+S.visitas++;const chegada=Date.now();const salva=()=>ls.set(S);salva();
+const $=s=>document.querySelector(s);
+
+/* ---------- som ---------- */
+let ac;function bip(f=440,d=.08,t='sine',v=.06){if(!S.som)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+$('#bSom').textContent='som: '+(S.som?'on':'off');
+$('#bSom').onclick=()=>{S.som=!S.som;salva();$('#bSom').textContent='som: '+(S.som?'on':'off');bip(660)};
+
+/* ---------- segredos ---------- */
+const SEG=[
+['primeira','Abrir a primeira porta'],['todas','Abrir todas as dez portas'],['olho','Tocar no olho'],['voltou','Sair da aba e voltar'],
+['paciencia','Ficar 5 minutos no corredor'],['madrugada','Visitar entre meia-noite e 5h'],['botao','Apertar o botão que foge'],['reflexo','Reagir em menos de 250 ms'],
+['memoria','Chegar ao nível 7 da sequência'],['avesso','↑ ↑ ↓ ↓ ← → ← → B A'],['carta','Ler uma carta escrita por você mesmo'],['zero','Encontrar a porta que não existe']];
+function ganha(id){if(S.seg.includes(id))return;S.seg.push(id);salva();const s=SEG.find(x=>x[0]===id);toast('segredo '+S.seg.length+'/12',s[1]);bip(880,.12,'triangle');setTimeout(()=>bip(1320,.2,'triangle'),110);atualiza();if(S.seg.length>=6)liberaZero()}
+let tT;function toast(a,b){const t=$('#toast');t.innerHTML='<small>'+a+'</small>'+b;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3200)}
+function atualiza(){$('#nSeg').textContent=S.seg.length;$('#lSeg').innerHTML=SEG.map((s,i)=>`<li class="${S.seg.includes(s[0])?'ok':''}"><span class="ic">${S.seg.includes(s[0])?'✓':i+1}</span><span class="t">${s[1]}</span></li>`).join('')}
+$('#bSeg').onclick=()=>$('#segredos').classList.add('on');$('#fSeg').onclick=()=>$('#segredos').classList.remove('on');
+
+/* ---------- cursor, olho, rastros ---------- */
+let mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;S.dist+=Math.hypot(mx-lx,my-ly);lx=mx;ly=my;const c=$('#cur');c.style.left=mx+'px';c.style.top=my+'px'});
+addEventListener('pointerdown',()=>{S.cliques++});
+document.addEventListener('pointerover',e=>{$('#cur').classList.toggle('big',!!e.target.closest('button,.porta,.tile,#eye,input,textarea'))});
+setInterval(salva,4000);
+(function olho(){const r=$('#eye').getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;const a=Math.atan2(my-cy,mx-cx),d=Math.min(1,Math.hypot(mx-cx,my-cy)/400);$('#iris').setAttribute('transform',`translate(${Math.cos(a)*30*d} ${Math.sin(a)*14*d})`);requestAnimationFrame(olho)})();
+function pisca(){const l=$('#lid');let t=0;const f=()=>{t+=.18;l.setAttribute('y',-80+Math.sin(Math.min(t,Math.PI))*80);if(t<Math.PI)requestAnimationFrame(f)};f()}
+(function loopPisca(){setTimeout(()=>{pisca();loopPisca()},2500+Math.random()*4000)})();
+let toquesOlho=0;$('#eye').onclick=()=>{toquesOlho++;pisca();bip(200,.2,'sawtooth',.03);const f=['ei.','isso dói, sabia?','para.','tá bom, tá bom. você me pegou.'];sussurra(f[Math.min(toquesOlho-1,3)]);if(toquesOlho>=1)ganha('olho')};
+
+/* ---------- sussurros (o site percebe você) ---------- */
+let sT;function sussurra(t){const w=$('#whisper');w.style.opacity=0;clearTimeout(sT);sT=setTimeout(()=>{w.textContent=t;w.style.opacity=1},400)}
+const h=new Date().getHours();
+if(S.visitas===1)sussurra('primeira vez aqui? escolhe uma porta.');
+else sussurra(`você voltou. é a sua ${S.visitas}ª visita.`);
+if(h<5)setTimeout(()=>{sussurra('acordado(a) a essa hora? eu também.');ganha('madrugada')},3000);
+const tituloOrig=document.title;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){document.title='👀 ei… volta aqui'}else{document.title=tituloOrig;sussurra('eu sabia que você ia voltar.');ganha('voltou')}});
+setTimeout(()=>ganha('paciencia'),5*60*1000);
+const frasesOcio=['ainda pensando?','a porta 7 é a favorita da maioria.','tem uma porta que só aparece pra quem procura.','já tentou o olho?','você mexe o mouse rápido demais.'];
+let ocio;const reOcio=()=>{clearTimeout(ocio);ocio=setTimeout(()=>{if(!$('#sala').classList.contains('on'))sussurra(frasesOcio[Math.random()*frasesOcio.length|0])},9000)};addEventListener('pointermove',reOcio);reOcio();
+
+/* konami */
+const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kp=0;
+addEventListener('keydown',e=>{kp=(e.key.toLowerCase()===KON[kp].toLowerCase()||e.key===KON[kp])?kp+1:(e.key===KON[0]?1:0);if(kp===KON.length){kp=0;document.body.classList.toggle('avesso');ganha('avesso')}});
+
+/* ---------- salas ---------- */
+const SALAS=[
+{n:'Poeira',g:'#ff4d2e55',f:salaPoeira},{n:'Não aperte',g:'#ff2e6355',f:salaBotao},{n:'Olhe o +',g:'#d34dff55',f:salaIlusao},
+{n:'Você em números',g:'#7cf7d455',f:salaNumeros},{n:'Sua constelação',g:'#4d8bff55',f:salaConst},{n:'Sequência',g:'#ffd84d55',f:salaSeq},
+{n:'Reflexo',g:'#4dff6a55',f:salaReflexo},{n:'Respire',g:'#9fd6ff55',f:salaRespira},{n:'Carta ao futuro',g:'#ffb07c55',f:salaCarta},
+{n:'Gravidade',g:'#c4ff4d55',f:salaGravidade}];
+const ZERO={n:'A porta que não existe',g:'#ffffff55',f:salaZero};
+let limpa=null;
+function montaCorredor(){const c=$('#corredor');c.innerHTML='';
+  const lista=SALAS.map((s,i)=>[s,i+1]);if(S.seg.length>=6)lista.unshift([ZERO,0]);
+  lista.forEach(([s,i])=>{const d=document.createElement('div');d.className='porta'+(S.abertas.includes(i)?' aberta':'');d.style.setProperty('--glow',s.g);
+   d.innerHTML=`<div class="luz"></div><div class="folha"><span class="num">${i}</span><span class="mac"></span><span class="nome">${S.abertas.includes(i)?s.n:'???'}</span></div>`;
+   d.onclick=e=>abre(s,i,e);c.appendChild(d)})}
+function liberaZero(){if(!document.querySelector('.porta .num')||[...document.querySelectorAll('.porta .num')].some(n=>n.textContent==='0'))return;montaCorredor();const z=document.querySelector('.porta');z.classList.add('surge');sussurra('uma porta nova apareceu. a de número zero.')}
+function abre(s,i,e){bip(120,.4,'sine',.08);const sl=$('#sala');sl.style.setProperty('--ox',e.clientX+'px');sl.style.setProperty('--oy',e.clientY+'px');
+  $('#tSala').textContent=(i)+' — '+s.n;const p=$('#palco');p.innerHTML='';sl.classList.add('on');
+  if(!S.abertas.includes(i)){S.abertas.push(i);salva()}ganha('primeira');if(SALAS.every((_,k)=>S.abertas.includes(k+1)))ganha('todas');if(i===0)ganha('zero');
+  limpa=s.f(p)||null}
+$('#volta').onclick=()=>{if(limpa)limpa();limpa=null;$('#sala').classList.remove('on');montaCorredor()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sala').classList.contains('on'))$('#volta').click()});
+
+function canvas(p){const c=document.createElement('canvas');p.appendChild(c);const x=c.getContext('2d');const fit=()=>{c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};fit();addEventListener('resize',fit);return [c,x,()=>removeEventListener('resize',fit)]}
+function rel(c){const r=c.getBoundingClientRect();return [mx-r.left,my-r.top]}
+
+/* 1 poeira */
+function salaPoeira(p){const[c,x,un]=canvas(p);const W=()=>c.clientWidth,H=()=>c.clientHeight;
+ const P=Array.from({length:1800},()=>({x:Math.random()*W(),y:Math.random()*H(),vx:0,vy:0,h:Math.random()*60}));let modo=1,run=true;
+ const leg=document.createElement('p');leg.className='leg';leg.style.cssText='position:relative;z-index:2;pointer-events:none;align-self:flex-end';leg.textContent='mexa o cursor. clique para inverter a força.';p.appendChild(leg);
+ c.onclick=()=>{modo*=-1;bip(modo>0?300:500)};
+ (function f(){if(!run)return;x.fillStyle='rgba(7,7,10,.2)';x.fillRect(0,0,W(),H());const[ax,ay]=rel(c);
+  for(const q of P){const dx=ax-q.x,dy=ay-q.y,d=Math.max(30,Math.hypot(dx,dy));const k=modo*120/(d*d)*40;q.vx+=dx/d*k;q.vy+=dy/d*k;q.vx*=.96;q.vy*=.96;q.x+=q.vx;q.y+=q.vy;
+   if(q.x<0||q.x>W())q.vx*=-1;if(q.y<0||q.y>H())q.vy*=-1;const v=Math.min(1,Math.hypot(q.vx,q.vy)/6);x.fillStyle=`hsl(${10+q.h+v*160},90%,${45+v*30}%)`;x.fillRect(q.x,q.y,1.6,1.6)}
+  requestAnimationFrame(f)})();return()=>{run=false;un()}}
+
+/* 2 botão que foge */
+function salaBotao(p){p.innerHTML='<div style="position:absolute;inset:0"><p class="grande" style="margin-top:12vh;pointer-events:none">Não aperte o botão.</p><p class="leg" id="bMsg" style="margin:14px auto;pointer-events:none"></p><button class="btn" id="fuja">aperte</button></div>';
+ const b=p.querySelector('#fuja'),box=b.parentElement,msg=p.querySelector('#bMsg');const falas=['quase.','não.','tá com preguiça?','você não vai desistir né','sério, desiste','eu corro mais que você','…','tô ficando cansado','ok, ok… mais devagar'];
+ const pos=()=>{b.style.left=(10+Math.random()*75)+'%';b.style.top=(35+Math.random()*50)+'%'};pos();let cansado=false;
+ const foge=()=>{if(cansado)return;const r=b.getBoundingClientRect();const d=Math.hypot(mx-(r.left+r.width/2),my-(r.top+r.height/2));if(d<110){S.fugas++;pos();bip(700+Math.random()*300,.05,'square',.02);msg.textContent=falas[Math.min(falas.length-1,Math.floor(S.fugas/5))]+'  ('+S.fugas+')';if(S.fugas>=45){cansado=true;b.style.transition='left 2s,top 2s';msg.textContent='…tô cansado. pode apertar.'}}};
+ addEventListener('pointermove',foge);b.addEventListener('pointerdown',e=>{if(!cansado&&e.pointerType!=='mouse'&&Math.random()<.85){S.fugas++;pos();e.preventDefault();return}});
+ b.onclick=()=>{b.remove();box.querySelector('.grande').textContent='Você apertou.';msg.textContent='Nada aconteceu. Mas agora você sabe que consegue.';ganha('botao')};
+ return()=>removeEventListener('pointermove',foge)}
+
+/* 3 ilusão (perseguidor de pontos) */
+function salaIlusao(p){p.innerHTML='<div style="position:relative;width:min(420px,80vw);aspect-ratio:1;background:#bdbdbd;border-radius:24px" id="il"><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;color:#000">+</div></div><p class="leg" style="position:absolute;bottom:6vh;left:16px;right:16px;margin:auto">Fixe o olhar no + por 20 segundos. Não pisque. <br>Os pontos rosados vão sumir… e um verde vai aparecer girando.</p>';
+ const il=p.querySelector('#il');const D=[];for(let i=0;i<12;i++){const d=document.createElement('div');const a=i/12*Math.PI*2;d.style.cssText=`position:absolute;width:11%;aspect-ratio:1;border-radius:50%;background:#d873d8;filter:blur(7px);left:${50+Math.cos(a)*36-5.5}%;top:${50+Math.sin(a)*36-5.5}%`;il.appendChild(d);D.push(d)}
+ let k=0;const t=setInterval(()=>{D.forEach((d,i)=>d.style.opacity=i===k?0:1);k=(k+1)%12},110);return()=>clearInterval(t)}
+
+/* 4 números */
+function salaNumeros(p){p.innerHTML='<div><p class="grande" style="margin-bottom:24px">Desde que você chegou…</p><div class="stats" id="st"></div><p class="leg" style="margin:22px auto 0">números aproximados, sentimentos reais.</p></div>';
+ const st=p.querySelector('#st');const up=()=>{const s=(Date.now()-chegada)/1000,tot=(Date.now()-S.inicio)/864e5;const f=n=>Math.floor(n).toLocaleString('pt-BR');
+  const L=[[f(s*4.3),'bebês nasceram no mundo'],[f(s*1.2),'vezes seu coração bateu'],[f(s*29.78),'km a Terra andou em volta do Sol'],[f(s*.25),'vezes você piscou (eu vi)'],
+   [(S.dist/3780).toLocaleString('pt-BR',{maximumFractionDigits:2})+' m','seu cursor já andou aqui'],[f(S.cliques),'cliques seus, no total'],[f(S.fugas),'vezes o botão fugiu de você'],[tot<1?'hoje':f(tot)+' dias','desde a sua primeira visita']];
+  st.innerHTML=L.map(l=>`<div class="stat"><b>${l[0]}</b><span>${l[1]}</span></div>`).join('')};up();const t=setInterval(up,250);return()=>clearInterval(t)}
+
+/* 5 constelação */
+function salaConst(p){p.innerHTML='<div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:12px;align-items:center;align-self:flex-start;margin-top:3vh"><input id="nm" placeholder="digite seu nome" maxlength="24"><p class="leg">cada nome gera uma constelação única. só existe uma igual à sua.</p><button class="btn" id="dl" style="display:none">baixar a minha</button></div>';
+ const[c,x,un]=canvas(p);c.style.zIndex=1;const nm=p.querySelector('#nm'),dl=p.querySelector('#dl');
+ const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+ const draw=()=>{const W=c.clientWidth,H=c.clientHeight;x.fillStyle='#07070a';x.fillRect(0,0,W,H);let sd=hash(nm.value.trim().toLowerCase()||'?');const r=()=>(sd=Math.imul(sd^sd>>>15,2246822507)+12345>>>0)/4294967296;
+  for(let i=0;i<300;i++){x.fillStyle=`rgba(255,255,255,${r()*.5})`;x.fillRect(r()*W,r()*H,1,1)}if(!nm.value.trim()){dl.style.display='none';return}
+  const n=6+Math.floor(r()*7),cx=W/2,cy=H*.58,R=Math.min(W,H)*.3;const pts=Array.from({length:n},()=>[cx+(r()-.5)*2*R,cy+(r()-.5)*1.4*R]);
+  x.strokeStyle='rgba(124,247,212,.5)';x.lineWidth=1;x.beginPath();pts.forEach((q,i)=>{const j=i?Math.floor(r()*i):0;if(i){x.moveTo(...pts[j]);x.lineTo(...q)}});x.stroke();
+  pts.forEach(q=>{const s=1.5+r()*3;const g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],s*6);g.addColorStop(0,'#fff');g.addColorStop(.2,`hsla(${170+r()*60},100%,80%,.8)`);g.addColorStop(1,'transparent');x.fillStyle=g;x.beginPath();x.arc(q[0],q[1],s*6,0,7);x.fill()});
+  x.fillStyle='#ecebe6';x.font='italic 32px "Instrument Serif"';x.textAlign='center';x.fillText(nm.value.trim(),cx,H-40);x.font='11px "Space Grotesk"';x.fillStyle='#8a8890';x.fillText('constelação nº '+hash(nm.value.trim().toLowerCase()).toString(36).toUpperCase()+' · PORTAS',cx,H-20);dl.style.display=''};
+ nm.oninput=draw;draw();dl.onclick=()=>{const a=document.createElement('a');a.download='constelacao-'+nm.value.trim()+'.png';a.href=c.toDataURL();a.click()};const rs=()=>setTimeout(draw,50);addEventListener('resize',rs);return()=>{un();removeEventListener('resize',rs)}}
+
+/* 6 sequência */
+function salaSeq(p){p.innerHTML='<div><p class="grande" id="sq">Nível 1</p><div class="tiles">'+['#ff4d2e','#7cf7d4','#ffd84d','#4d8bff'].map((c,i)=>`<div class="tile" data-i="${i}" style="background:${c}"></div>`).join('')+'</div><button class="btn" id="go">começar</button><p class="leg" style="margin-top:14px" id="sqm">recorde: nível '+(S.nivel||0)+'</p></div>';
+ const T=[...p.querySelectorAll('.tile')],tit=p.querySelector('#sq'),go=p.querySelector('#go'),m=p.querySelector('#sqm');let seq=[],pos=0,vez=false,vivo=true;const nota=[262,330,392,523];
+ const pisca=(i,d=380)=>new Promise(r=>{T[i].classList.add('on');bip(nota[i],.25,'triangle');setTimeout(()=>{T[i].classList.remove('on');setTimeout(r,130)},d)});
+ const rodada=async()=>{vez=false;seq.push(Math.random()*4|0);tit.textContent='Nível '+seq.length;await new Promise(r=>setTimeout(r,500));for(const i of seq){if(!vivo)return;await pisca(i,Math.max(180,420-seq.length*20))}pos=0;vez=true};
+ go.onclick=()=>{seq=[];go.style.display='none';rodada()};
+ T.forEach(t=>t.onclick=()=>{if(!vez)return;const i=+t.dataset.i;pisca(i,150);if(i!==seq[pos]){vez=false;bip(90,.5,'sawtooth');const n=seq.length-1;if(n>(S.nivel||0)){S.nivel=n;salva()}tit.textContent='Errou no nível '+seq.length;m.textContent='recorde: nível '+S.nivel;go.textContent='de novo';go.style.display='';return}
+  pos++;if(pos===seq.length){if(seq.length>=7)ganha('memoria');setTimeout(rodada,500)}});return()=>{vivo=false}}
+
+/* 7 reflexo */
+function salaReflexo(p){p.innerHTML='<div id="rf" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:none;transition:background .1s"><p class="grande" id="rt">Toque para começar</p><p class="leg" id="rm">Quando a tela ficar verde, toque o mais rápido possível.<br>Recorde: '+(S.melhor?S.melhor+' ms':'—')+'</p></div>';
+ const rf=p.querySelector('#rf'),rt=p.querySelector('#rt'),rm=p.querySelector('#rm');let est=0,t0,to;
+ rf.onpointerdown=()=>{if(est===0||est===3){est=1;rf.style.background='#3a0d0d';rt.textContent='espere…';rm.textContent='';to=setTimeout(()=>{est=2;rf.style.background='#1fae4a';rt.textContent='AGORA!';t0=performance.now()},1200+Math.random()*3000)}
+  else if(est===1){clearTimeout(to);est=3;rf.style.background='';rt.textContent='Cedo demais.';rm.textContent='toque para tentar de novo'}
+  else if(est===2){const ms=Math.round(performance.now()-t0);est=3;rf.style.background='';rt.textContent=ms+' ms';if(!S.melhor||ms<S.melhor){S.melhor=ms;salva()}rm.textContent=(ms<200?'isso é reflexo de piloto.':ms<250?'muito rápido!':ms<320?'na média humana.':'tava distraído?')+' · recorde: '+S.melhor+' ms';if(ms<250)ganha('reflexo')}};return()=>clearTimeout(to)}
+
+/* 8 respire */
+function salaRespira(p){p.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;gap:40px"><div id="bo" style="width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#9fd6ff,#4d8bff33 60%,transparent 70%);transition:transform 4s ease-in-out"></div><p class="grande" id="bt">inspire</p><p class="leg">4 segundos inspirando, 4 segurando, 6 soltando. faça três vezes. o corredor espera.</p></div>';
+ const bo=p.querySelector('#bo'),bt=p.querySelector('#bt');let vivo=true;const ciclo=()=>{if(!vivo)return;bt.textContent='inspire';bo.style.transition='transform 4s ease-in-out';bo.style.transform='scale(2.6)';
+  setTimeout(()=>{if(!vivo)return;bt.textContent='segure'},4000);setTimeout(()=>{if(!vivo)return;bt.textContent='solte';bo.style.transition='transform 6s ease-in-out';bo.style.transform='scale(1)'},8000);setTimeout(ciclo,14000)};setTimeout(ciclo,300);return()=>{vivo=false}}
+
+/* 9 carta */
+function salaCarta(p){const dias=S.carta?Math.floor((Date.now()-S.cartaEm)/864e5):0;
+ if(S.carta&&Date.now()-S.cartaEm>60000){p.innerHTML=`<div style="max-width:560px"><p class="leg">Você escreveu isto ${dias?'há '+dias+(dias>1?' dias':' dia'):'mais cedo'}:</p><p class="grande" style="margin:22px 0">“${S.carta.replace(/</g,'&lt;')}”</p><button class="btn" id="nova">escrever outra</button></div>`;ganha('carta');p.querySelector('#nova').onclick=()=>{S.carta=null;salva();p.innerHTML='';salaCarta(p)};return}
+ if(S.carta){p.innerHTML='<div><p class="grande">Sua carta está guardada.</p><p class="leg" style="margin:14px auto">Ela só pode ser lida depois. Volte outro dia — ou pelo menos daqui a pouco.</p></div>';return}
+ p.innerHTML='<div style="display:flex;flex-direction:column;gap:14px;align-items:center"><p class="grande">Escreva para o você do futuro.</p><textarea id="tx" rows="4" maxlength="280" placeholder="o que você quer lembrar?"></textarea><button class="btn" id="gd">lacrar a carta</button><p class="leg">fica só neste navegador. ninguém mais lê.</p></div>';
+ p.querySelector('#gd').onclick=()=>{const v=p.querySelector('#tx').value.trim();if(!v)return;S.carta=v;S.cartaEm=Date.now();salva();bip(300,.4);p.innerHTML='<div><p class="grande">Carta lacrada. ✉</p><p class="leg" style="margin:14px auto">Volte depois para abrir.</p></div>'}}
+
+/* 10 gravidade */
+function salaGravidade(p){const[c,x,un]=canvas(p);let run=true;const B=[];const leg=document.createElement('p');leg.className='leg';leg.style.cssText='position:relative;z-index:2;pointer-events:none;align-self:flex-start;margin-top:3vh';leg.textContent='clique para criar planetas. eles se atraem. às vezes se engolem.';p.appendChild(leg);
+ const add=(X,Y,m)=>B.push({x:X,y:Y,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,m,h:Math.random()*360});
+ add(c.clientWidth/2,c.clientHeight/2,400);B[0].vx=B[0].vy=0;
+ c.onpointerdown=e=>{const[X,Y]=rel(c);add(X,Y,10+Math.random()*40);bip(200+Math.random()*400,.1)};
+ (function f(){if(!run)return;x.fillStyle='rgba(7,7,10,.15)';x.fillRect(0,0,c.clientWidth,c.clientHeight);
+  for(const a of B)for(const b of B){if(a===b)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=Math.max(400,dx*dx+dy*dy),d=Math.sqrt(d2);const F=b.m/d2*.6;a.vx+=dx/d*F;a.vy+=dy/d*F}
+  for(let i=B.length-1;i>=0;i--){const a=B[i];a.x+=a.vx;a.y+=a.vy;for(let j=0;j<B.length;j++){const b=B[j];if(a!==b&&b.m>=a.m&&Math.hypot(a.x-b.x,a.y-b.y)<Math.cbrt(b.m)*1.5){b.m+=a.m;B.splice(i,1);bip(80,.3,'sine',.08);break}}}
+  for(const a of B){const r=Math.cbrt(a.m)*1.5;x.fillStyle=`hsl(${a.h},90%,65%)`;x.beginPath();x.arc(a.x,a.y,r,0,7);x.fill()}requestAnimationFrame(f)})();return()=>{run=false;un()}}
+
+/* 0 a porta que não existe */
+function salaZero(p){let sd=0;for(const ch of (S.inicio+'')+S.visitas)sd=(sd*31+ch.charCodeAt(0))>>>0;const cod=sd.toString(36).toUpperCase().padStart(6,'X').slice(0,6);
+ p.innerHTML=`<div style="max-width:620px"><p class="leg">poucas pessoas chegam aqui.</p><p class="grande" style="margin:20px 0">Você não abriu portas.<br>Você prestou atenção.</p><p class="leg">Sua chave: <b style="color:var(--acc2);letter-spacing:.2em">${cod}</b><br>Mostre pra quem ainda não achou esta porta. Ou não. Segredos valem mais guardados.</p></div>`;
+ const[c,x,un]=canvas(p);c.style.zIndex=-1;p.style.zIndex=0;let run=true,t=0;(function f(){if(!run)return;t+=.01;const W=c.clientWidth,H=c.clientHeight;x.fillStyle='rgba(7,7,10,.08)';x.fillRect(0,0,W,H);for(let i=0;i<40;i++){const a=t+i*.157;x.fillStyle=`hsla(${i*9+t*50},80%,60%,.6)`;x.fillRect(W/2+Math.cos(a*1.3)*W*.4*Math.sin(t+i),H/2+Math.sin(a)*H*.4,2,2)}requestAnimationFrame(f)})();return()=>{run=false;un()}}
+
+montaCorredor();atualiza();
+</script>
+</body>
+</html>

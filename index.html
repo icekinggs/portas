@@ -72,12 +72,29 @@ input:focus,textarea:focus{border-color:var(--acc2)}
 #segredos li.ok .ic{background:var(--acc2);color:var(--bg);border:none}
 #segredos li:not(.ok) .t{filter:blur(4px)}
 footer{position:relative;z-index:2;text-align:center;color:var(--dim);font-size:12px;padding:0 16px 40px;letter-spacing:.05em}
+#escuro{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at var(--lx,50%) var(--ly,35%),transparent 0,transparent 110px,rgba(3,3,5,.95) 270px);transition:opacity 1.2s}
+body.luz #escuro{opacity:0}
+#intro{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:16px;transition:opacity 1.2s}
+#intro.sai{opacity:0;pointer-events:none}
+#intro p{font-family:'Instrument Serif',serif;font-size:clamp(28px,5vw,48px);opacity:0;transition:opacity 1s}
+#intro p.v{opacity:1}
+#intro .bts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;transition:opacity 1s}
+#intro .bts.v{opacity:1}
+.btn.fant{background:none;color:var(--fg);border:1px solid var(--line)}
+.porta.bate{animation:bate .45s ease 3}
+@keyframes bate{0%,100%{transform:none}25%{transform:translateX(-4px) rotate(-.8deg)}50%{transform:translateX(4px) rotate(.8deg)}75%{transform:translateX(-2px)}}
+#chave{position:absolute;z-index:3;font-size:20px;opacity:.55;cursor:none;user-select:none;filter:grayscale(1)}
+#interruptor{display:inline-block;width:14px;height:22px;border:1px solid var(--line);border-radius:3px;vertical-align:middle;margin-left:8px;position:relative;cursor:none}
+#interruptor::after{content:'';position:absolute;left:3px;right:3px;top:3px;height:7px;background:var(--dim);border-radius:2px;transition:top .2s}
+body.luz #interruptor::after{top:10px;background:var(--acc2)}
+#oraR{min-height:120px;max-width:620px}
 #fuja{position:absolute;transition:left .25s cubic-bezier(.2,.9,.3,1.2),top .25s cubic-bezier(.2,.9,.3,1.2)}
 </style>
 </head>
 <body>
-<div id="cur"></div><div id="noise"></div>
-<div id="hud"><button id="bSeg">◐ <span id="nSeg">0</span>/12</button><button id="bSom">som: off</button></div>
+<div id="cur"></div><div id="noise"></div><div id="escuro"></div>
+<div id="intro"><p id="i1"></p><p id="i2"></p><div class="bts" id="ib"><button class="btn" id="iSom">entrar com som</button><button class="btn fant" id="iMudo">entrar em silêncio</button></div></div>
+<div id="hud"><button id="bSeg">◐ <span id="nSeg">0</span>/15</button><button id="bSom">som: off</button></div>
 
 <header>
   <div id="eye" title="">
@@ -88,15 +105,15 @@ footer{position:relative;z-index:2;text-align:center;color:var(--dim);font-size:
       <path d="M5 40 Q75 -20 145 40 Q75 100 5 40Z" fill="none" stroke="#ecebe6" stroke-width="2"/></svg>
   </div>
   <h1>Portas<i>.</i></h1>
-  <p class="sub">Um corredor. Dez portas. Doze segredos.<br>Ninguém nunca saiu daqui tendo aberto só uma.</p>
+  <p class="sub">Um corredor escuro. Doze portas. Quinze segredos.<br>Ninguém nunca saiu daqui tendo aberto só uma.</p>
   <p id="whisper"></p>
 </header>
 
 <main id="corredor"></main>
-<footer>o olho está sempre olhando · seu progresso fica salvo neste navegador</footer>
+<footer>o olho está sempre olhando · seu progresso fica salvo neste navegador<span id="interruptor" title=""></span></footer>
 
 <section id="sala"><div class="topo"><h2 id="tSala"></h2><button id="volta">← voltar ao corredor</button></div><div id="palco"></div></section>
-<div id="segredos"><div class="box"><p class="grande" style="margin-bottom:10px">Segredos</p><p class="leg" style="text-align:left;margin-bottom:10px">Alguns são óbvios. Outros, nem tanto.</p><ul id="lSeg"></ul><p style="margin-top:20px"><button class="btn" id="fSeg">fechar</button></p></div></div>
+<div id="segredos"><div class="box"><p class="grande" style="margin-bottom:10px">Segredos</p><p class="leg" style="text-align:left;margin-bottom:10px">Alguns são óbvios. Outros, nem tanto.</p><ul id="lSeg"></ul><p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="fSeg">fechar</button><button class="btn fant" id="shSeg">desafiar alguém</button></p></div></div>
 <div id="toast"></div>
 
 <script>
@@ -109,22 +126,38 @@ const $=s=>document.querySelector(s);
 
 /* ---------- som ---------- */
 let ac;function bip(f=440,d=.08,t='sine',v=.06){if(!S.som)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-$('#bSom').textContent='som: '+(S.som?'on':'off');
-$('#bSom').onclick=()=>{S.som=!S.som;salva();$('#bSom').textContent='som: '+(S.som?'on':'off');bip(660)};
+let dr;function drone(on){if(!on){if(dr&&ac){const d=dr;d.g.gain.setTargetAtTime(0,ac.currentTime,.4);setTimeout(()=>d.o.forEach(o=>{try{o.stop()}catch(e){}}),2500);dr=null}return}
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(dr)return;const g=ac.createGain();g.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=260;f.Q.value=4;
+  const o=[55,55.35,82.4,110.2].map(fr=>{const x=ac.createOscillator();x.type='sawtooth';x.frequency.value=fr;x.connect(f);x.start();return x});
+  const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.06;lg.gain.value=160;l.connect(lg).connect(f.frequency);l.start();o.push(l);
+  f.connect(g).connect(ac.destination);g.gain.setTargetAtTime(.03,ac.currentTime,2.5);dr={g,o}}catch(e){}}
+const marcaSom=()=>$('#bSom').textContent='som: '+(S.som?'on':'off');marcaSom();
+$('#bSom').onclick=()=>{S.som=!S.som;salva();marcaSom();drone(S.som);bip(660)};
 
 /* ---------- segredos ---------- */
 const SEG=[
 ['primeira','Abrir a primeira porta'],['todas','Abrir todas as dez portas'],['olho','Tocar no olho'],['voltou','Sair da aba e voltar'],
 ['paciencia','Ficar 5 minutos no corredor'],['madrugada','Visitar entre meia-noite e 5h'],['botao','Apertar o botão que foge'],['reflexo','Reagir em menos de 250 ms'],
-['memoria','Chegar ao nível 7 da sequência'],['avesso','↑ ↑ ↓ ↓ ← → ← → B A'],['carta','Ler uma carta escrita por você mesmo'],['zero','Encontrar a porta que não existe']];
-function ganha(id){if(S.seg.includes(id))return;S.seg.push(id);salva();const s=SEG.find(x=>x[0]===id);toast('segredo '+S.seg.length+'/12',s[1]);bip(880,.12,'triangle');setTimeout(()=>bip(1320,.2,'triangle'),110);atualiza();if(S.seg.length>=6)liberaZero()}
+['memoria','Chegar ao nível 7 da sequência'],['avesso','↑ ↑ ↓ ↓ ← → ← → B A'],['carta','Ler uma carta escrita por você mesmo'],['zero','Encontrar a porta que não existe'],
+['chave','Achar a chave perdida no escuro'],['luz','Acender a luz'],['atendeu','Atender quem bateu na porta']];
+function ganha(id){if(S.seg.includes(id))return;S.seg.push(id);salva();const s=SEG.find(x=>x[0]===id);toast('segredo '+S.seg.length+'/15',s[1]);bip(880,.12,'triangle');setTimeout(()=>bip(1320,.2,'triangle'),110);atualiza();if(S.seg.length>=6)liberaZero()}
 let tT;function toast(a,b){const t=$('#toast');t.innerHTML='<small>'+a+'</small>'+b;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3200)}
 function atualiza(){$('#nSeg').textContent=S.seg.length;$('#lSeg').innerHTML=SEG.map((s,i)=>`<li class="${S.seg.includes(s[0])?'ok':''}"><span class="ic">${S.seg.includes(s[0])?'✓':i+1}</span><span class="t">${s[1]}</span></li>`).join('')}
 $('#bSeg').onclick=()=>$('#segredos').classList.add('on');$('#fSeg').onclick=()=>$('#segredos').classList.remove('on');
+$('#shSeg').onclick=async()=>{const t=`Achei ${S.seg.length} de 15 segredos no PORTAS. Duvido você achar mais.`;try{if(navigator.share){await navigator.share({title:'PORTAS',text:t,url:location.href});return}await navigator.clipboard.writeText(t+' '+location.href);toast('copiado','agora manda pra alguém')}catch(e){}};
+
+/* ---------- abertura ---------- */
+(function intro(){const ja=S.visitas>1;const a=ja?['O corredor lembrou de você.','A luz continua apagada.']:['Antes de entrar…','o corredor é escuro. use a luz.'];
+ $('#i1').textContent=a[0];$('#i2').textContent=a[1];setTimeout(()=>$('#i1').classList.add('v'),300);setTimeout(()=>$('#i2').classList.add('v'),ja?900:1600);setTimeout(()=>$('#ib').classList.add('v'),ja?1400:2600);
+ const entra=som=>{S.som=som;salva();marcaSom();$('#intro').classList.add('sai');drone(som);bip(90,1.2,'sine',.1);setTimeout(()=>$('#intro').remove(),1300)};
+ $('#iSom').onclick=()=>entra(true);$('#iMudo').onclick=()=>entra(false)})();
+
+/* ---------- luz ---------- */
+$('#interruptor').onclick=()=>{document.body.classList.toggle('luz');bip(1200,.03,'square',.05);if(document.body.classList.contains('luz')){sussurra('assim perde a graça.');ganha('luz')}else sussurra('melhor assim.')};
 
 /* ---------- cursor, olho, rastros ---------- */
 let mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
-addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;S.dist+=Math.hypot(mx-lx,my-ly);lx=mx;ly=my;const c=$('#cur');c.style.left=mx+'px';c.style.top=my+'px'});
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;S.dist+=Math.hypot(mx-lx,my-ly);lx=mx;ly=my;const c=$('#cur');c.style.left=mx+'px';c.style.top=my+'px';const es=$('#escuro');es.style.setProperty('--lx',mx+'px');es.style.setProperty('--ly',my+'px')});
 addEventListener('pointerdown',()=>{S.cliques++});
 document.addEventListener('pointerover',e=>{$('#cur').classList.toggle('big',!!e.target.closest('button,.porta,.tile,#eye,input,textarea'))});
 setInterval(salva,4000);
@@ -142,7 +175,7 @@ if(h<5)setTimeout(()=>{sussurra('acordado(a) a essa hora? eu também.');ganha('m
 const tituloOrig=document.title;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){document.title='👀 ei… volta aqui'}else{document.title=tituloOrig;sussurra('eu sabia que você ia voltar.');ganha('voltou')}});
 setTimeout(()=>ganha('paciencia'),5*60*1000);
-const frasesOcio=['ainda pensando?','a porta 7 é a favorita da maioria.','tem uma porta que só aparece pra quem procura.','já tentou o olho?','você mexe o mouse rápido demais.'];
+const frasesOcio=['ainda pensando?','tem alguma coisa brilhando no chão…','alguém perdeu uma chave por aqui.','você ouviu isso?','tem uma porta que só aparece pra quem procura.','já tentou o olho?','você mexe o mouse rápido demais.'];
 let ocio;const reOcio=()=>{clearTimeout(ocio);ocio=setTimeout(()=>{if(!$('#sala').classList.contains('on'))sussurra(frasesOcio[Math.random()*frasesOcio.length|0])},9000)};addEventListener('pointermove',reOcio);reOcio();
 
 /* konami */
@@ -154,14 +187,19 @@ const SALAS=[
 {n:'Poeira',g:'#ff4d2e55',f:salaPoeira},{n:'Não aperte',g:'#ff2e6355',f:salaBotao},{n:'Olhe o +',g:'#d34dff55',f:salaIlusao},
 {n:'Você em números',g:'#7cf7d455',f:salaNumeros},{n:'Sua constelação',g:'#4d8bff55',f:salaConst},{n:'Sequência',g:'#ffd84d55',f:salaSeq},
 {n:'Reflexo',g:'#4dff6a55',f:salaReflexo},{n:'Respire',g:'#9fd6ff55',f:salaRespira},{n:'Carta ao futuro',g:'#ffb07c55',f:salaCarta},
-{n:'Gravidade',g:'#c4ff4d55',f:salaGravidade}];
+{n:'Gravidade',g:'#c4ff4d55',f:salaGravidade},{n:'O Oráculo',g:'#b07cff55',f:salaOraculo},{n:'Caleidoscópio',g:'#ff7cd855',f:salaCaleido}];
 const ZERO={n:'A porta que não existe',g:'#ffffff55',f:salaZero};
 let limpa=null;
 function montaCorredor(){const c=$('#corredor');c.innerHTML='';
   const lista=SALAS.map((s,i)=>[s,i+1]);if(S.seg.length>=6)lista.unshift([ZERO,0]);
   lista.forEach(([s,i])=>{const d=document.createElement('div');d.className='porta'+(S.abertas.includes(i)?' aberta':'');d.style.setProperty('--glow',s.g);
    d.innerHTML=`<div class="luz"></div><div class="folha"><span class="num">${i}</span><span class="mac"></span><span class="nome">${S.abertas.includes(i)?s.n:'???'}</span></div>`;
-   d.onclick=e=>abre(s,i,e);c.appendChild(d)})}
+   d.onclick=e=>{if(d.dataset.bate){ganha('atendeu');sussurra('não tinha ninguém. ou tinha?')}abre(s,i,e)};d.onpointerenter=()=>bip(70+i*9,.25,'sine',.04);c.appendChild(d)});
+  if(!S.seg.includes('chave')){const k=document.createElement('span');k.id='chave';k.textContent='🗝';k.style.left=(5+Math.random()*88)+'%';k.style.top=(10+Math.random()*85)+'%';
+   k.onclick=e=>{e.stopPropagation();k.remove();bip(1500,.3,'triangle');ganha('chave');sussurra('ela abre alguma coisa. talvez a porta zero.')};c.appendChild(k)}}
+/* alguém bate numa porta de vez em quando */
+(function bater(){setTimeout(()=>{const ps=[...document.querySelectorAll('.porta')];if(ps.length&&!$('#sala').classList.contains('on')&&!document.hidden){const d=ps[Math.random()*ps.length|0];d.classList.add('bate');d.dataset.bate=1;
+  [0,180,700,880].forEach(t=>setTimeout(()=>bip(95,.12,'sine',.12),t));if(!S.som)sussurra('toc toc.');setTimeout(()=>{d.classList.remove('bate');delete d.dataset.bate},4000)}bater()},18000+Math.random()*22000)})();
 function liberaZero(){if(!document.querySelector('.porta .num')||[...document.querySelectorAll('.porta .num')].some(n=>n.textContent==='0'))return;montaCorredor();const z=document.querySelector('.porta');z.classList.add('surge');sussurra('uma porta nova apareceu. a de número zero.')}
 function abre(s,i,e){bip(120,.4,'sine',.08);const sl=$('#sala');sl.style.setProperty('--ox',e.clientX+'px');sl.style.setProperty('--oy',e.clientY+'px');
   $('#tSala').textContent=(i)+' — '+s.n;const p=$('#palco');p.innerHTML='';sl.classList.add('on');
@@ -253,6 +291,25 @@ function salaGravidade(p){const[c,x,un]=canvas(p);let run=true;const B=[];const 
   for(const a of B)for(const b of B){if(a===b)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=Math.max(400,dx*dx+dy*dy),d=Math.sqrt(d2);const F=b.m/d2*.6;a.vx+=dx/d*F;a.vy+=dy/d*F}
   for(let i=B.length-1;i>=0;i--){const a=B[i];a.x+=a.vx;a.y+=a.vy;for(let j=0;j<B.length;j++){const b=B[j];if(a!==b&&b.m>=a.m&&Math.hypot(a.x-b.x,a.y-b.y)<Math.cbrt(b.m)*1.5){b.m+=a.m;B.splice(i,1);bip(80,.3,'sine',.08);break}}}
   for(const a of B){const r=Math.cbrt(a.m)*1.5;x.fillStyle=`hsl(${a.h},90%,65%)`;x.beginPath();x.arc(a.x,a.y,r,0,7);x.fill()}requestAnimationFrame(f)})();return()=>{run=false;un()}}
+
+/* 11 oráculo */
+function salaOraculo(p){const R=['Sim. Mas não do jeito que você imagina.','Ainda não. Pergunte de novo daqui a sete dias.','Você já sabe a resposta. Só queria ouvir de alguém.','Não.','A porta certa é a que você está evitando.','Depende de quem perguntar primeiro.','Sim, se você parar de olhar para trás.','O silêncio também é uma resposta.','Tudo indica que sim.','Pergunte ao olho. Ele viu mais do que eu.','Não agora. Mas logo.','Isso não é uma pergunta. É um medo.','Sim. Definitivamente sim.','O que você faria se a resposta fosse não?','Há outra pessoa pensando na mesma coisa agora.','Mude uma palavra e a resposta muda.','Você vai rir disso daqui a um ano.','O corredor diz que sim.'];
+ p.innerHTML='<div style="display:flex;flex-direction:column;gap:18px;align-items:center"><p class="leg">faça uma pergunta de sim ou não. o oráculo nunca muda de ideia.</p><input id="oq" placeholder="pergunte e aperte Enter" maxlength="120"><p class="grande" id="oraR"></p></div>';
+ const q=p.querySelector('#oq'),r=p.querySelector('#oraR');let tm=[];q.focus();
+ q.onkeydown=e=>{if(e.key!=='Enter'||!q.value.trim())return;tm.forEach(clearTimeout);tm=[];const s=q.value.trim().toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'');let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;const ans=R[h%R.length];
+  r.textContent='·';[1,2].forEach(k=>tm.push(setTimeout(()=>r.textContent='·'.repeat(k+1),k*450)));bip(150,1.4,'sine',.06);
+  tm.push(setTimeout(()=>{r.textContent='';[...ans].forEach((c,i)=>tm.push(setTimeout(()=>{r.textContent+=c;if(i%3===0)bip(900+Math.random()*200,.02,'sine',.015)},i*45)))},1500))};return()=>tm.forEach(clearTimeout)}
+
+/* 12 caleidoscópio */
+function salaCaleido(p){const[c,x,un]=canvas(p);x.fillStyle='#07070a';x.fillRect(0,0,c.clientWidth,c.clientHeight);
+ const ui=document.createElement('div');ui.style.cssText='position:relative;z-index:2;align-self:flex-end;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center';ui.innerHTML='<span class="leg">desenhe. o espelho faz o resto.</span><button class="btn fant" id="cl">limpar</button><button class="btn" id="cd">baixar</button>';p.appendChild(ui);
+ let des=false,px,py,hue=Math.random()*360;const N=10;
+ c.onpointerdown=e=>{des=true;[px,py]=rel(c)};const up=()=>des=false;addEventListener('pointerup',up);
+ c.onpointermove=()=>{if(!des)return;const[X,Y]=rel(c);const cx=c.clientWidth/2,cy=c.clientHeight/2;hue=(hue+1.5)%360;x.strokeStyle=`hsl(${hue},90%,62%)`;x.lineWidth=2.2;x.lineCap='round';
+  for(let i=0;i<N;i++){const a=i/N*Math.PI*2;for(const m of[1,-1]){x.save();x.translate(cx,cy);x.rotate(a);x.scale(1,m);x.beginPath();x.moveTo(px-cx,py-cy);x.lineTo(X-cx,Y-cy);x.stroke();x.restore()}}px=X;py=Y};
+ ui.querySelector('#cl').onclick=()=>{x.fillStyle='#07070a';x.fillRect(0,0,c.clientWidth,c.clientHeight)};
+ ui.querySelector('#cd').onclick=()=>{const a=document.createElement('a');a.download='caleidoscopio-portas.png';a.href=c.toDataURL();a.click()};
+ return()=>{un();removeEventListener('pointerup',up)}}
 
 /* 0 a porta que não existe */
 function salaZero(p){let sd=0;for(const ch of (S.inicio+'')+S.visitas)sd=(sd*31+ch.charCodeAt(0))>>>0;const cod=sd.toString(36).toUpperCase().padStart(6,'X').slice(0,6);

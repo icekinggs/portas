@@ -70,7 +70,7 @@ input:focus,textarea:focus{border-color:var(--acc2)}
 #segredos li{list-style:none;border-bottom:1px solid var(--line);padding:14px 0;display:flex;gap:14px;align-items:center}
 #segredos li .ic{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
 #segredos li.ok .ic{background:var(--acc2);color:var(--bg);border:none}
-#segredos li:not(.ok) .t{filter:blur(4px)}
+#segredos li:not(.ok) .t{filter:blur(4px);user-select:none;-webkit-user-select:none;color:var(--dim)}
 footer{position:relative;z-index:2;text-align:center;color:var(--dim);font-size:12px;padding:0 16px 40px;letter-spacing:.05em}
 #escuro{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at var(--lx,50%) var(--ly,35%),transparent 0,transparent 110px,rgba(3,3,5,.95) 270px);transition:opacity 1.2s}
 body.luz #escuro{opacity:0}
@@ -135,14 +135,16 @@ const marcaSom=()=>$('#bSom').textContent='som: '+(S.som?'on':'off');marcaSom();
 $('#bSom').onclick=()=>{S.som=!S.som;salva();marcaSom();drone(S.som);bip(660)};
 
 /* ---------- segredos ---------- */
+const dx=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));b.forEach((v,i)=>b[i]=v^((73+i*7)&255));return new TextDecoder().decode(b)};
 const SEG=[
-['primeira','Abrir a primeira porta'],['todas','Abrir todas as dez portas'],['olho','Tocar no olho'],['voltou','Sair da aba e voltar'],
-['paciencia','Ficar 5 minutos no corredor'],['madrugada','Visitar entre meia-noite e 5h'],['botao','Apertar o botão que foge'],['reflexo','Reagir em menos de 250 ms'],
-['memoria','Chegar ao nível 7 da sequência'],['avesso','↑ ↑ ↓ ↓ ← → ← → B A'],['carta','Ler uma carta escrita por você mesmo'],['zero','Encontrar a porta que não existe'],
-['chave','Achar a chave perdida no escuro'],['luz','Acender a luz'],['atendeu','Atender quem bateu na porta']];
+['primeira',dx('CDIlNxdMElrx+ub7+M3Z05mwqLyhvQ==')],['todas',dx('CDIlNxdMBxXl6fy2/NeL1ta6ou6ls5GekIs=')],['olho',dx('HT80PxdMHRWh5+P+8g==')],['voltou',dx('GjE+LEUIElrg6u62+ITd3dW0prw=')],
+['paciencia',dx('Dzk0PxdMRlrs4eHj6cvYktev5626rpGPlZeN')],['madrugada',dx('HzkkNxENAVrk5vvk+ITG19Ch6qC6tZeP0Z3fM2U=')],['botao',dx('CCAyLBENAVruqO356WcI3Zmxsqv1uoyNlA==')],['reflexo',dx('GzU2OQweUx/sqOLz88vYkt2l5/zg7MOHgg==')],
+['memoria',dx('CjgyOQQeUxvuqOFVMNLO3pn356q0/JCPgI08rGN3ckM=')],['avesso',dx('q9bGfofq4lpjDhy2fyI4kltGV+43WnHKE35vJu+SiQJrEHY=')],['carta',dx('BTUlfhABElri6f3i/ITOwdqyrrq0/JOFg9iJaW7XsQJEVURTKg==')],['zero',dx('DD40MQsYARvzqO627cvZxtjgtruw/I0pUpffY3V9aFZM')],
+['chave',dx('CDM/PxdMElri4O7g+ITb18ukrqq0/I2F0Z2MZXhmdA==')],['luz',dx('CDMyMAEJAVrgqOPj5w==')],['atendeu',dx('CCQyMAEJAVrw/er7vcbKxty156C0/JOFg4ye')]];
 function ganha(id){if(S.seg.includes(id))return;S.seg.push(id);salva();const s=SEG.find(x=>x[0]===id);toast('segredo '+S.seg.length+'/15',s[1]);bip(880,.12,'triangle');setTimeout(()=>bip(1320,.2,'triangle'),110);atualiza();if(S.seg.length>=6)liberaZero()}
 let tT;function toast(a,b){const t=$('#toast');t.innerHTML='<small>'+a+'</small>'+b;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3200)}
-function atualiza(){$('#nSeg').textContent=S.seg.length;$('#lSeg').innerHTML=SEG.map((s,i)=>`<li class="${S.seg.includes(s[0])?'ok':''}"><span class="ic">${S.seg.includes(s[0])?'✓':i+1}</span><span class="t">${s[1]}</span></li>`).join('')}
+const lixo=n=>{const g='░▒▓█▚▞▙▟';let o='';for(let i=0;i<n;i++)o+=Math.random()<.18?' ':g[Math.random()*g.length|0];return o};
+function atualiza(){$('#nSeg').textContent=S.seg.length;$('#lSeg').innerHTML=SEG.map((s,i)=>{const ok=S.seg.includes(s[0]);return `<li class="${ok?'ok':''}"><span class="ic">${ok?'✓':i+1}</span><span class="t">${ok?s[1]:lixo(14+Math.random()*14|0)}</span></li>`}).join('')}
 $('#bSeg').onclick=()=>$('#segredos').classList.add('on');$('#fSeg').onclick=()=>$('#segredos').classList.remove('on');
 $('#shSeg').onclick=async()=>{const t=`Achei ${S.seg.length} de 15 segredos no PORTAS. Duvido você achar mais.`;try{if(navigator.share){await navigator.share({title:'PORTAS',text:t,url:location.href});return}await navigator.clipboard.writeText(t+' '+location.href);toast('copiado','agora manda pra alguém')}catch(e){}};
 
@@ -184,11 +186,11 @@ addEventListener('keydown',e=>{kp=(e.key.toLowerCase()===KON[kp].toLowerCase()||
 
 /* ---------- salas ---------- */
 const SALAS=[
-{n:'Poeira',g:'#ff4d2e55',f:salaPoeira},{n:'Não aperte',g:'#ff2e6355',f:salaBotao},{n:'Olhe o +',g:'#d34dff55',f:salaIlusao},
-{n:'Você em números',g:'#7cf7d455',f:salaNumeros},{n:'Sua constelação',g:'#4d8bff55',f:salaConst},{n:'Sequência',g:'#ffd84d55',f:salaSeq},
-{n:'Reflexo',g:'#4dff6a55',f:salaReflexo},{n:'Respire',g:'#9fd6ff55',f:salaRespira},{n:'Carta ao futuro',g:'#ffb07c55',f:salaCarta},
-{n:'Gravidade',g:'#c4ff4d55',f:salaGravidade},{n:'O Oráculo',g:'#b07cff55',f:salaOraculo},{n:'Caleidoscópio',g:'#ff7cd855',f:salaCaleido}];
-const ZERO={n:'A porta que não existe',g:'#ffffff55',f:salaZero};
+{n:dx('GT8yNxcN'),g:'#ff4d2e55',f:salaPoeira},{n:dx('B5P0MUUNAx/z/Oo='),g:'#ff2e6355',f:salaBotao},{n:dx('Bjw/O0UDU1E='),g:'#d34dff55',f:salaIlusao},
+{n:dx('Hz80nc9MFheh5kws8MHZ3co='),g:'#7cf7d455',f:salaNumeros},{n:dx('GiU2fgYDHQn17eP3XgNoEdY='),g:'#4d8bff55',f:salaConst},{n:dx('GjUmK6bGHRno6Q=='),g:'#ffd84d55',f:salaSeq},
+{n:dx('GzUxMgAUHA=='),g:'#4dff6a55',f:salaReflexo},{n:dx('GzUkLgweFg=='),g:'#9fd6ff55',f:salaRespira},{n:dx('CjElKgRMEhWh7vri6NbE'),g:'#ffb07c55',f:salaCarta},
+{n:dx('DiI2KAwIEh7k'),g:'#c4ff4d55',f:salaGravidade},{n:dx('BnAYLKbNEA/t5w=='),g:'#b07cff55',f:salaOraculo},{n:dx('CjE7OwwIHAniSzzm9Ms='),g:'#ff7cd855',f:salaCaleido}];
+const ZERO={n:dx('CHAnMRcYElrw/eq282cI3Zmlv6emqIY='),g:'#ffffff55',f:salaZero};
 let limpa=null;
 function montaCorredor(){const c=$('#corredor');c.innerHTML='';
   const lista=SALAS.map((s,i)=>[s,i+1]);if(S.seg.length>=6)lista.unshift([ZERO,0]);

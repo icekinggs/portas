@@ -94,7 +94,7 @@ body.luz #interruptor::after{top:10px;background:var(--acc2)}
 <body>
 <div id="cur"></div><div id="noise"></div><div id="escuro"></div>
 <div id="intro"><p id="i1"></p><p id="i2"></p><div class="bts" id="ib"><button class="btn" id="iSom">entrar com som</button><button class="btn fant" id="iMudo">entrar em silêncio</button></div></div>
-<div id="hud"><button id="bSeg">◐ <span id="nSeg">0</span>/15</button><button id="bSom">som: off</button></div>
+<div id="hud"><button id="bSeg">◐ <span id="nSeg">0</span>/16</button><button id="bSom">som: off</button></div>
 
 <header>
   <div id="eye" title="">
@@ -105,11 +105,11 @@ body.luz #interruptor::after{top:10px;background:var(--acc2)}
       <path d="M5 40 Q75 -20 145 40 Q75 100 5 40Z" fill="none" stroke="#ecebe6" stroke-width="2"/></svg>
   </div>
   <h1>Portas<i>.</i></h1>
-  <p class="sub">Um corredor escuro. Doze portas. Quinze segredos.<br>Ninguém nunca saiu daqui tendo aberto só uma.</p>
+  <p class="sub">Um corredor escuro que não para de crescer. Dezesseis segredos.<br>Ninguém nunca saiu daqui tendo aberto só uma.</p>
   <p id="whisper"></p>
 </header>
 
-<main id="corredor"></main>
+<main id="corredor"></main><div id="fim" style="height:2px"></div>
 <footer>o olho está sempre olhando · seu progresso fica salvo neste navegador<span id="interruptor" title=""></span></footer>
 
 <section id="sala"><div class="topo"><h2 id="tSala"></h2><button id="volta">← voltar ao corredor</button></div><div id="palco"></div></section>
@@ -120,7 +120,7 @@ body.luz #interruptor::after{top:10px;background:var(--acc2)}
 /* ---------- estado ---------- */
 const KEY='portas.v1';
 const ls={get(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({abertas:[],seg:[],cliques:0,dist:0,inicio:Date.now(),visitas:0,fugas:0,carta:null,cartaEm:0,som:false,melhor:null,nivel:0},ls.get()||{});
+const S=Object.assign({ger:[],gosto:{},achados:0,enigmas:0,abertas:[],seg:[],cliques:0,dist:0,inicio:Date.now(),visitas:0,fugas:0,carta:null,cartaEm:0,som:false,melhor:null,nivel:0},ls.get()||{});
 S.visitas++;const chegada=Date.now();const salva=()=>ls.set(S);salva();
 const $=s=>document.querySelector(s);
 
@@ -140,13 +140,13 @@ const SEG=[
 ['primeira',dx('CDIlNxdMElrx+ub7+M3Z05mwqLyhvQ==')],['todas',dx('CDIlNxdMBxXl6fy2/NeL1ta6ou6ls5GekIs=')],['olho',dx('HT80PxdMHRWh5+P+8g==')],['voltou',dx('GjE+LEUIElrg6u62+ITd3dW0prw=')],
 ['paciencia',dx('Dzk0PxdMRlrs4eHj6cvYktev5626rpGPlZeN')],['madrugada',dx('HzkkNxENAVrk5vvk+ITG19Ch6qC6tZeP0Z3fM2U=')],['botao',dx('CCAyLBENAVruqO356WcI3Zmxsqv1uoyNlA==')],['reflexo',dx('GzU2OQweUx/sqOLz88vYkt2l5/zg7MOHgg==')],
 ['memoria',dx('CjgyOQQeUxvuqOFVMNLO3pn356q0/JCPgI08rGN3ckM=')],['avesso',dx('q9bGfofq4lpjDhy2fyI4kltGV+43WnHKE35vJu+SiQJrEHY=')],['carta',dx('BTUlfhABElri6f3i/ITOwdqyrrq0/JOFg9iJaW7XsQJEVURTKg==')],['zero',dx('DD40MQsYARvzqO627cvZxtjgtruw/I0pUpffY3V9aFZM')],
-['chave',dx('CDM/PxdMElri4O7g+ITb18ukrqq0/I2F0Z2MZXhmdA==')],['luz',dx('CDMyMAEJAVrgqOPj5w==')],['atendeu',dx('CCQyMAEJAVrw/er7vcbKxty156C0/JOFg4ye')]];
-function ganha(id){if(S.seg.includes(id))return;S.seg.push(id);salva();const s=SEG.find(x=>x[0]===id);toast('segredo '+S.seg.length+'/15',s[1]);bip(880,.12,'triangle');setTimeout(()=>bip(1320,.2,'triangle'),110);atualiza();if(S.seg.length>=6)liberaZero()}
+['chave',dx('CDM/PxdMElri4O7g+ITb18ukrqq0/I2F0Z2MZXhmdA==')],['luz',dx('CDMyMAEJAVrgqOPj5w==')],['atendeu',dx('CCQyMAEJAVrw/er7vcbKxty156C0/JOFg4ye')],['infinito',dx('CDIlNxdMQkqh+ODk6cXYksi1ou66/ICFg4qaYmJmO0FbWVhLZT88IAgGBxk=')]];
+function ganha(id){if(S.seg.includes(id))return;S.seg.push(id);salva();const s=SEG.find(x=>x[0]===id);toast('segredo '+S.seg.length+'/16',s[1]);bip(880,.12,'triangle');setTimeout(()=>bip(1320,.2,'triangle'),110);atualiza();if(S.seg.length>=6)liberaZero()}
 let tT;function toast(a,b){const t=$('#toast');t.innerHTML='<small>'+a+'</small>'+b;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3200)}
 const lixo=n=>{const g='░▒▓█▚▞▙▟';let o='';for(let i=0;i<n;i++)o+=Math.random()<.18?' ':g[Math.random()*g.length|0];return o};
 function atualiza(){$('#nSeg').textContent=S.seg.length;$('#lSeg').innerHTML=SEG.map((s,i)=>{const ok=S.seg.includes(s[0]);return `<li class="${ok?'ok':''}"><span class="ic">${ok?'✓':i+1}</span><span class="t">${ok?s[1]:lixo(14+Math.random()*14|0)}</span></li>`}).join('')}
 $('#bSeg').onclick=()=>$('#segredos').classList.add('on');$('#fSeg').onclick=()=>$('#segredos').classList.remove('on');
-$('#shSeg').onclick=async()=>{const t=`Achei ${S.seg.length} de 15 segredos no PORTAS. Duvido você achar mais.`;try{if(navigator.share){await navigator.share({title:'PORTAS',text:t,url:location.href});return}await navigator.clipboard.writeText(t+' '+location.href);toast('copiado','agora manda pra alguém')}catch(e){}};
+$('#shSeg').onclick=async()=>{const t=`Achei ${S.seg.length} de 16 segredos no PORTAS. Duvido você achar mais.`;try{if(navigator.share){await navigator.share({title:'PORTAS',text:t,url:location.href});return}await navigator.clipboard.writeText(t+' '+location.href);toast('copiado','agora manda pra alguém')}catch(e){}};
 
 /* ---------- abertura ---------- */
 (function intro(){const ja=S.visitas>1;const a=ja?['O corredor lembrou de você.','A luz continua apagada.']:['Antes de entrar…','o corredor é escuro. use a luz.'];
@@ -192,11 +192,13 @@ const SALAS=[
 {n:dx('DiI2KAwIEh7k'),g:'#c4ff4d55',f:salaGravidade},{n:dx('BnAYLKbNEA/t5w=='),g:'#b07cff55',f:salaOraculo},{n:dx('CjE7OwwIHAniSzzm9Ms='),g:'#ff7cd855',f:salaCaleido}];
 const ZERO={n:dx('CHAnMRcYElrw/eq282cI3Zmlv6emqIY='),g:'#ffffff55',f:salaZero};
 let limpa=null;
+function criaPorta(c,s,i,nova){const d=document.createElement('div');d.className='porta'+(S.abertas.includes(i)?' aberta':'')+(nova?' surge':'')+(s.tipo?' gerada':'');d.style.setProperty('--glow',s.g);
+   d.innerHTML=`<div class="luz"></div><div class="folha"><span class="num">${i}</span><span class="mac"></span><span class="nome">${S.abertas.includes(i)?s.n:'???'}</span></div>`;
+   d.onclick=e=>{if(d.dataset.bate){ganha('atendeu');sussurra('não tinha ninguém. ou tinha?')}abre(s,i,e)};d.onpointerenter=()=>bip(70+(i%24)*9,.25,'sine',.04);c.appendChild(d)}
 function montaCorredor(){const c=$('#corredor');c.innerHTML='';
   const lista=SALAS.map((s,i)=>[s,i+1]);if(S.seg.length>=6)lista.unshift([ZERO,0]);
-  lista.forEach(([s,i])=>{const d=document.createElement('div');d.className='porta'+(S.abertas.includes(i)?' aberta':'');d.style.setProperty('--glow',s.g);
-   d.innerHTML=`<div class="luz"></div><div class="folha"><span class="num">${i}</span><span class="mac"></span><span class="nome">${S.abertas.includes(i)?s.n:'???'}</span></div>`;
-   d.onclick=e=>{if(d.dataset.bate){ganha('atendeu');sussurra('não tinha ninguém. ou tinha?')}abre(s,i,e)};d.onpointerenter=()=>bip(70+i*9,.25,'sine',.04);c.appendChild(d)});
+  S.ger.forEach((g,k)=>lista.push([salaGerada(g),SALAS.length+1+k]));
+  lista.forEach(([s,i])=>criaPorta(c,s,i));
   if(!S.seg.includes('chave')){const k=document.createElement('span');k.id='chave';k.textContent='🗝';k.style.left=(5+Math.random()*88)+'%';k.style.top=(10+Math.random()*85)+'%';
    k.onclick=e=>{e.stopPropagation();k.remove();bip(1500,.3,'triangle');ganha('chave');sussurra('ela abre alguma coisa. talvez a porta zero.')};c.appendChild(k)}}
 /* alguém bate numa porta de vez em quando */
@@ -206,8 +208,52 @@ function liberaZero(){if(!document.querySelector('.porta .num')||[...document.qu
 function abre(s,i,e){bip(120,.4,'sine',.08);const sl=$('#sala');sl.style.setProperty('--ox',e.clientX+'px');sl.style.setProperty('--oy',e.clientY+'px');
   $('#tSala').textContent=(i)+' — '+s.n;const p=$('#palco');p.innerHTML='';sl.classList.add('on');
   if(!S.abertas.includes(i)){S.abertas.push(i);salva()}ganha('primeira');if(SALAS.every((_,k)=>S.abertas.includes(k+1)))ganha('todas');if(i===0)ganha('zero');
-  limpa=s.f(p)||null}
-$('#volta').onclick=()=>{if(limpa)limpa();limpa=null;$('#sala').classList.remove('on');montaCorredor()};
+  if(S.abertas.filter(n=>n>SALAS.length).length>=10)ganha('infinito');
+  emSala=s.tipo?{t:s.tipo,t0:Date.now()}:null;limpa=s.f(p)||null}
+let emSala=null;
+$('#volta').onclick=()=>{if(limpa)limpa();limpa=null;if(emSala){S.gosto[emSala.t]=(S.gosto[emSala.t]||0)+Math.min(600,(Date.now()-emSala.t0)/1000);emSala=null;salva()}$('#sala').classList.remove('on');montaCorredor();setTimeout(reobs,300)};
+
+/* ---------- o corredor que se constrói sozinho ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const TIPOS={campo:{nomes:['Correnteza','Maré','Enxame','Fumaça','Vento'],f:genCampo,dito:'correntezas'},achado:{nomes:['Intruso','Impostor','Diferente','Mancha'],f:genAchado,dito:'desafios de olhar'},
+ sons:{nomes:['Coro','Sino','Harpa','Canto','Eco'],f:genSons,dito:'salas de som'},enigma:{nomes:['Enigma','Charada','Padrão','Código'],f:genEnigma,dito:'enigmas'},orbita:{nomes:['Órbita','Espiral','Eclipse','Ciclo'],f:genOrbita,dito:'órbitas'}};
+const ADJ=['Inquieto','de Vidro','Esquecido','Sem Fim','Noturno','Invertido','Distante','Silencioso','Dourado','Partido','Antigo','Faminto','Perdido','Secreto'];
+function salaGerada(g){const r=rng(g.seed),T=TIPOS[g.t];const n=T.nomes[r()*T.nomes.length|0]+' '+ADJ[r()*ADJ.length|0];return{n,g:`hsla(${r()*360|0},90%,60%,.33)`,tipo:g.t,f:p=>T.f(p,rng(g.seed+1),g.seed)}}
+/* escolhe o tipo: aprende com o tempo que a pessoa passa em cada tipo de sala, mas sempre deixa espaço pra novidade */
+function escolheTipo(){const ks=Object.keys(TIPOS);const ult=S.ger.slice(-2).map(g=>g.t);
+ const w=ks.map(k=>{let v=1+Math.sqrt(S.gosto[k]||0)/2;if(!(k in S.gosto))v+=1.5;if(ult.every(u=>u===k)&&ult.length===2)v*=.25;return v});
+ let x=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<ks.length;i++){x-=w[i];if(x<=0)return ks[i]}return ks[0]}
+function gerarPortas(n){const c=$('#corredor');for(let k=0;k<n;k++){const g={t:escolheTipo(),seed:Math.random()*2**31|0};S.ger.push(g);criaPorta(c,salaGerada(g),SALAS.length+S.ger.length,true)}salva();
+ const top=Object.entries(S.gosto).sort((a,b)=>b[1]-a[1])[0];
+ sussurra(top&&top[1]>20&&Math.random()<.6?`o corredor percebeu que você gosta de ${TIPOS[top[0]].dito}. fez mais.`:['o corredor está crescendo…','ouviu isso? paredes se mexendo.','mais portas. ninguém pediu. ele fez mesmo assim.','essas portas não existiam um segundo atrás.'][Math.random()*4|0])}
+const fimObs=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('#sala').classList.contains('on')&&S.ger.length<600){bip(60,.8,'sine',.08);gerarPortas(4);setTimeout(reobs,1200)}},{rootMargin:'250px'});
+
+function reobs(){const f=$('#fim');fimObs.unobserve(f);fimObs.observe(f)}
+function canvasG(p,legenda){const[c,x,un]=canvas(p);if(legenda){const l=document.createElement('p');l.className='leg';l.style.cssText='position:relative;z-index:2;pointer-events:none;align-self:flex-end';l.textContent=legenda;p.appendChild(l)}return[c,x,un]}
+function genCampo(p,r){const[c,x,un]=canvasG(p,'esta correnteza nunca existiu antes. e nunca vai existir de novo igual.');let run=true;const W=()=>c.clientWidth,H=()=>c.clientHeight;
+ const f1=.002+r()*.01,f2=.002+r()*.01,k=1+r()*3,hu=r()*360,sp=.5+r()*1.5,n=700+r()*900|0;const P=Array.from({length:n},()=>({x:Math.random()*W(),y:Math.random()*H()}));let t=0;
+ (function f(){if(!run)return;t+=.004;x.fillStyle='rgba(7,7,10,.06)';x.fillRect(0,0,W(),H());const[ax,ay]=rel(c);
+  for(const q of P){let a=Math.sin(q.x*f1+t)*Math.cos(q.y*f2-t)*Math.PI*k;const dx=q.x-ax,dy=q.y-ay,d=Math.hypot(dx,dy);if(d<120)a=Math.atan2(dy,dx);q.x+=Math.cos(a)*sp;q.y+=Math.sin(a)*sp;
+   if(q.x<0||q.x>W()||q.y<0||q.y>H()){q.x=Math.random()*W();q.y=Math.random()*H()}x.fillStyle=`hsla(${hu+Math.sin(a)*40},85%,62%,.7)`;x.fillRect(q.x,q.y,1.4,1.4)}requestAnimationFrame(f)})();return()=>{run=false;un()}}
+function genAchado(p,r){let nivel=1,h=r()*360;const box=document.createElement('div');p.appendChild(box);
+ const rodada=()=>{const nv=S.achados+nivel;const lado=Math.min(9,2+Math.ceil(nv/2)),tot=lado*lado,alvo=Math.random()*tot|0,dl=Math.max(2.5,22-nv*1.6);h=(h+47)%360;const s=55+Math.random()*30,l=45+Math.random()*15;
+  box.innerHTML=`<p class="grande" style="margin-bottom:6px">Ache o diferente</p><p class="leg">rodada ${nivel} · fica mais difícil a cada acerto</p><div style="display:grid;grid-template-columns:repeat(${lado},1fr);gap:6px;width:min(420px,84vw);margin:18px auto">${Array.from({length:tot},(_,i)=>`<div data-i="${i}" style="aspect-ratio:1;border-radius:8px;cursor:none;background:hsl(${h},${s}%,${i===alvo?l+dl:l}%)"></div>`).join('')}</div>`;
+  box.querySelectorAll('[data-i]').forEach(q=>q.onclick=()=>{if(+q.dataset.i===alvo){nivel++;S.achados++;salva();bip(700+nivel*30,.1,'triangle');rodada()}else{bip(90,.3,'sawtooth');q.style.outline='2px solid var(--acc)';box.querySelector(`[data-i="${alvo}"]`).style.outline='2px solid var(--acc2)';setTimeout(()=>{nivel=1;rodada()},1100)}})};rodada()}
+function genSons(p,r){const base=[130.8,146.8,164.8,196,220][r()*5|0],esc=[0,2,4,7,9,12,14,16,19,21,24,26,28,31,33,36],tipo=['sine','triangle','square'][r()*3|0],hu=r()*360;
+ p.innerHTML=`<div><p class="grande">Um instrumento que só existe aqui</p><p class="leg" style="margin:8px auto">passe o dedo ou o cursor pelos blocos. nenhuma combinação soa mal.</p><div id="pads" style="display:grid;grid-template-columns:repeat(4,min(84px,19vw));gap:10px;justify-content:center;margin:20px auto"></div><button class="btn fant" id="sozinho">deixar a sala tocar sozinha</button></div>`;
+ const pads=p.querySelector('#pads');const toca=i=>{bip(base*2**(esc[i]/12),.5,tipo,.07);const q=pads.children[i];q.style.opacity=1;q.style.transform='scale(1.08)';setTimeout(()=>{q.style.opacity=.3;q.style.transform=''},220)};
+ esc.forEach((_,i)=>{const q=document.createElement('div');q.style.cssText=`aspect-ratio:1;border-radius:14px;opacity:.3;transition:opacity .2s,transform .2s;cursor:none;background:hsl(${hu+i*12},80%,60%)`;q.onpointerdown=()=>toca(i);q.onpointerenter=e=>{if(e.buttons||e.pointerType==='mouse')toca(i)};pads.appendChild(q)});
+ let tm=null;const mel=Array.from({length:16},()=>r()*16|0);p.querySelector('#sozinho').onclick=()=>{if(tm){clearInterval(tm);tm=null;return}let k=0;tm=setInterval(()=>toca(mel[k++%16]),260)};
+ if(!S.som)toast('dica','ligue o som lá em cima pra ouvir esta sala');return()=>clearInterval(tm)}
+function genEnigma(p,r){let seed=r()*1e9|0;const novo=()=>{const q=rng(seed++);const tp=q()*5|0,a=1+(q()*9|0),b=2+(q()*6|0);let s=[];
+  if(tp===0)for(let n=0;n<6;n++)s.push(a+b*n);else if(tp===1)for(let n=0;n<6;n++)s.push(a*b**n>9e6?a+n:a*(b>4?2:b)**n);else if(tp===2)for(let n=1;n<=6;n++)s.push(n*n+a);
+  else if(tp===3){s=[a,b];while(s.length<6)s.push(s.at(-1)+s.at(-2))}else{s=[a];for(let n=1;n<6;n++)s.push(s.at(-1)+n*b)}
+  p.innerHTML=`<div style="display:flex;flex-direction:column;gap:18px;align-items:center"><p class="leg">qual é o próximo número? enigmas resolvidos: ${S.enigmas}</p><p class="grande">${s.slice(0,5).join(' · ')} · ?</p><input id="en" inputmode="numeric" placeholder="sua resposta + Enter"><p class="leg" id="em"></p></div>`;
+  const i=p.querySelector('#en'),m=p.querySelector('#em');i.focus();let erros=0;i.onkeydown=e=>{if(e.key!=='Enter')return;if(+i.value===s[5]){S.enigmas++;salva();bip(880,.15,'triangle');m.textContent='certo. o corredor gerou outro.';setTimeout(novo,900)}else{erros++;bip(90,.3,'sawtooth');m.textContent=erros>2?'a resposta era '+s[5]+'. próximo.':'não. olhe a diferença entre os números.';if(erros>2)setTimeout(novo,1600)}}};novo()}
+function genOrbita(p,r){const[c,x,un]=canvasG(p,'clique para mudar a órbita. cada clique gera um desenho que ninguém viu.');let run=true,t=0,a=2+r()*5,b=-(1+r()*6),hu=r()*360;
+ c.onclick=()=>{a=2+Math.random()*5;b=-(1+Math.random()*6);hu=Math.random()*360;x.fillStyle='#07070a';x.fillRect(0,0,c.clientWidth,c.clientHeight);bip(300+Math.random()*300,.3)};
+ (function f(){if(!run)return;const W=c.clientWidth,H=c.clientHeight,R=Math.min(W,H)*.22;x.fillStyle='rgba(7,7,10,.015)';x.fillRect(0,0,W,H);
+  for(let k=0;k<8;k++){t+=.004;const px=W/2+R*Math.cos(t)+R*.6*Math.cos(t*a)+R*.3*Math.cos(t*b),py=H/2+R*Math.sin(t)+R*.6*Math.sin(t*a)+R*.3*Math.sin(t*b);x.fillStyle=`hsla(${hu+t*8},90%,65%,.8)`;x.fillRect(px,py,1.6,1.6)}requestAnimationFrame(f)})();return()=>{run=false;un()}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sala').classList.contains('on'))$('#volta').click()});
 
 function canvas(p){const c=document.createElement('canvas');p.appendChild(c);const x=c.getContext('2d');const fit=()=>{c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};fit();addEventListener('resize',fit);return [c,x,()=>removeEventListener('resize',fit)]}
@@ -318,7 +364,7 @@ function salaZero(p){let sd=0;for(const ch of (S.inicio+'')+S.visitas)sd=(sd*31+
  p.innerHTML=`<div style="max-width:620px"><p class="leg">poucas pessoas chegam aqui.</p><p class="grande" style="margin:20px 0">Você não abriu portas.<br>Você prestou atenção.</p><p class="leg">Sua chave: <b style="color:var(--acc2);letter-spacing:.2em">${cod}</b><br>Mostre pra quem ainda não achou esta porta. Ou não. Segredos valem mais guardados.</p></div>`;
  const[c,x,un]=canvas(p);c.style.zIndex=-1;p.style.zIndex=0;let run=true,t=0;(function f(){if(!run)return;t+=.01;const W=c.clientWidth,H=c.clientHeight;x.fillStyle='rgba(7,7,10,.08)';x.fillRect(0,0,W,H);for(let i=0;i<40;i++){const a=t+i*.157;x.fillStyle=`hsla(${i*9+t*50},80%,60%,.6)`;x.fillRect(W/2+Math.cos(a*1.3)*W*.4*Math.sin(t+i),H/2+Math.sin(a)*H*.4,2,2)}requestAnimationFrame(f)})();return()=>{run=false;un()}}
 
-montaCorredor();atualiza();
+montaCorredor();atualiza();fimObs.observe($('#fim'));
 </script>
 </body>
 </html>
